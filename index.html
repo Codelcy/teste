@@ -1,0 +1,1023 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f0f7" />
+    <meta
+      name="description"
+      content="Um convite romântico e interativo com escolha de data, horário e comida."
+    />
+    <title>Um convite especial</title>
+
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #302936;
+        --muted: #746b79;
+        --rose: #7050a0;
+        --rose-dark: #513576;
+        --pink: #a68bc6;
+        --pink-soft: #f1ebf7;
+        --orange: #d9ae87;
+        --cream: #faf7f2;
+        --card: rgba(255, 255, 255, 0.82);
+        --line: rgba(112, 80, 160, 0.14);
+        --shadow: 0 24px 70px rgba(65, 43, 86, 0.17);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        min-width: 320px;
+        min-height: 100%;
+        background: #f4f0f7;
+      }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        overflow-x: hidden;
+        color: var(--ink);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        background:
+          radial-gradient(circle at 10% 12%, rgba(255, 255, 255, 0.92), transparent 24rem),
+          linear-gradient(145deg, #f5f0f8 0%, #e9e0f1 48%, #f5eadf 100%);
+      }
+
+      button {
+        font: inherit;
+      }
+
+      button:focus-visible {
+        outline: 3px solid rgba(112, 80, 160, 0.3);
+        outline-offset: 3px;
+      }
+
+      .app {
+        position: relative;
+        display: grid;
+        min-height: 100vh;
+        place-items: center;
+        padding: 32px 20px;
+        isolation: isolate;
+      }
+
+      .blob,
+      .sparkle {
+        position: fixed;
+        z-index: -2;
+        pointer-events: none;
+      }
+
+      .blob {
+        border-radius: 999px;
+        filter: blur(90px);
+        opacity: 0.34;
+      }
+
+      .blob-one {
+        top: -15%;
+        left: -10%;
+        width: min(48vw, 680px);
+        height: min(48vw, 680px);
+        background: #9b7fbd;
+      }
+
+      .blob-two {
+        right: -14%;
+        bottom: -18%;
+        width: min(46vw, 650px);
+        height: min(46vw, 650px);
+        background: #dfb78f;
+      }
+
+      .sparkle {
+        opacity: 0.24;
+        font-size: clamp(1rem, 2.2vw, 2rem);
+        animation: float 5s ease-in-out infinite;
+      }
+
+      .sparkle-a {
+        top: 10%;
+        left: 12%;
+      }
+
+      .sparkle-b {
+        right: 12%;
+        bottom: 12%;
+        animation-delay: -2s;
+      }
+
+      .card {
+        width: min(100%, 760px);
+        min-height: 350px;
+        padding: clamp(28px, 6vw, 58px);
+        border: 1px solid rgba(255, 255, 255, 0.88);
+        border-radius: 32px;
+        background: var(--card);
+        box-shadow: var(--shadow);
+        text-align: center;
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+      }
+
+      .screen {
+        animation: enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      .eyebrow {
+        margin: 0 0 10px;
+        color: var(--rose);
+        font-size: 0.76rem;
+        font-weight: 800;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        max-width: 650px;
+        margin: 0 auto;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(2rem, 5.6vw, 4rem);
+        font-weight: 700;
+        line-height: 1.04;
+        letter-spacing: -0.035em;
+      }
+
+      .subtitle {
+        max-width: 530px;
+        margin: 16px auto 0;
+        color: var(--muted);
+        font-size: clamp(0.96rem, 2.2vw, 1.08rem);
+        line-height: 1.6;
+      }
+
+      .hero-actions {
+        display: grid;
+        width: min(100%, 350px);
+        min-height: 128px;
+        margin: 32px auto 0;
+        place-items: center;
+      }
+
+      .primary-button,
+      .secondary-button,
+      .ghost-button,
+      .day-button,
+      .time-button,
+      .food-button,
+      .month-button {
+        border: 0;
+        cursor: pointer;
+        transition:
+          transform 180ms ease,
+          box-shadow 180ms ease,
+          background 180ms ease,
+          border-color 180ms ease;
+      }
+
+      .primary-button {
+        min-width: 220px;
+        padding: 16px 30px;
+        border-radius: 999px;
+        color: #fff;
+        background: linear-gradient(135deg, var(--rose), var(--pink));
+        box-shadow: 0 14px 30px rgba(81, 53, 118, 0.24);
+        font-size: 1.12rem;
+        font-weight: 800;
+      }
+
+      .primary-button:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 18px 38px rgba(81, 53, 118, 0.31);
+      }
+
+      .primary-button:active:not(:disabled) {
+        transform: translateY(0) scale(0.98);
+      }
+
+      .primary-button:disabled {
+        cursor: not-allowed;
+        opacity: 0.45;
+        box-shadow: none;
+      }
+
+      .runaway-button {
+        position: fixed;
+        z-index: 50;
+        width: 94px;
+        padding: 10px 14px;
+        border: 1px solid rgba(112, 80, 160, 0.14);
+        border-radius: 999px;
+        color: #665171;
+        background: rgba(255, 255, 255, 0.84);
+        box-shadow: 0 8px 24px rgba(65, 43, 86, 0.14);
+        font-size: 0.88rem;
+        font-weight: 750;
+        touch-action: none;
+        user-select: none;
+      }
+
+      .section-title {
+        margin: 30px 0 14px;
+        font-size: 0.92rem;
+        font-weight: 800;
+      }
+
+      .calendar {
+        width: min(100%, 500px);
+        margin: 28px auto 0;
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.55);
+      }
+
+      .calendar-header {
+        display: grid;
+        grid-template-columns: 42px 1fr 42px;
+        align-items: center;
+        margin-bottom: 14px;
+      }
+
+      .month-label {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.24rem;
+        font-weight: 700;
+      }
+
+      .month-button {
+        display: grid;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        place-items: center;
+        color: var(--rose-dark);
+        background: var(--pink-soft);
+        font-size: 1.45rem;
+      }
+
+      .month-button:hover:not(:disabled) {
+        transform: scale(1.06);
+        background: #e7ddf1;
+      }
+
+      .month-button:disabled {
+        cursor: not-allowed;
+        opacity: 0.35;
+      }
+
+      .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(34px, 1fr));
+        gap: 5px;
+      }
+
+      .weekday {
+        padding: 7px 0;
+        color: var(--muted);
+        font-size: 0.72rem;
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+
+      .calendar-spacer {
+        min-height: 40px;
+      }
+
+      .day-button {
+        min-height: 42px;
+        border-radius: 13px;
+        color: var(--ink);
+        background: transparent;
+        font-weight: 700;
+      }
+
+      .day-button:hover:not(:disabled) {
+        color: var(--rose-dark);
+        background: var(--pink-soft);
+      }
+
+      .day-button.is-selected {
+        color: #fff;
+        background: var(--rose);
+        box-shadow: 0 8px 18px rgba(81, 53, 118, 0.24);
+      }
+
+      .day-button.is-today:not(.is-selected) {
+        box-shadow: inset 0 0 0 1.5px rgba(112, 80, 160, 0.52);
+      }
+
+      .day-button:disabled {
+        cursor: not-allowed;
+        color: #c9bcc2;
+      }
+
+      .time-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(88px, 1fr));
+        gap: 10px;
+        width: min(100%, 560px);
+        margin: 0 auto;
+      }
+
+      .time-button {
+        padding: 11px 8px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: var(--ink);
+        background: rgba(255, 255, 255, 0.64);
+        font-size: 0.84rem;
+        font-weight: 750;
+      }
+
+      .time-button:hover,
+      .time-button.is-selected {
+        color: #fff;
+        border-color: transparent;
+        background: var(--rose);
+        transform: translateY(-1px);
+      }
+
+      .schedule-submit,
+      .food-submit {
+        margin-top: 26px;
+      }
+
+      .food-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(120px, 1fr));
+        gap: 13px;
+        margin: 30px auto 0;
+      }
+
+      .food-button {
+        display: grid;
+        min-height: 116px;
+        padding: 18px 12px;
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        place-items: center;
+        color: var(--ink);
+        background: rgba(255, 255, 255, 0.62);
+        font-weight: 800;
+      }
+
+      .food-button:hover {
+        transform: translateY(-3px);
+        border-color: rgba(112, 80, 160, 0.3);
+        box-shadow: 0 12px 26px rgba(65, 43, 86, 0.1);
+      }
+
+      .food-button.is-selected {
+        border-color: transparent;
+        color: var(--rose-dark);
+        background: linear-gradient(145deg, #fff, #ece4f3);
+        box-shadow: inset 0 0 0 2px rgba(112, 80, 160, 0.44);
+      }
+
+      .food-emoji {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 2.1rem;
+      }
+
+      .summary {
+        display: grid;
+        gap: 12px;
+        width: min(100%, 500px);
+        margin: 30px auto 0;
+        text-align: left;
+      }
+
+      .summary-item {
+        display: grid;
+        grid-template-columns: 44px 1fr;
+        gap: 12px;
+        align-items: center;
+        padding: 15px 17px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.58);
+      }
+
+      .summary-icon {
+        display: grid;
+        width: 42px;
+        height: 42px;
+        border-radius: 14px;
+        place-items: center;
+        background: var(--pink-soft);
+        font-size: 1.25rem;
+      }
+
+      .summary-label {
+        display: block;
+        margin-bottom: 2px;
+        color: var(--muted);
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .summary-value {
+        font-weight: 850;
+      }
+
+      .happiness-photo {
+        width: min(100%, 560px);
+        margin: 24px auto 0;
+        padding: 8px;
+        border: 1px solid rgba(112, 80, 160, 0.16);
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.62);
+        box-shadow: 0 18px 44px rgba(65, 43, 86, 0.14);
+      }
+
+      .happiness-photo img {
+        display: block;
+        width: 100%;
+        max-height: 310px;
+        border-radius: 17px;
+        object-fit: cover;
+        object-position: center 42%;
+      }
+
+      .happiness-photo figcaption {
+        padding: 11px 8px 5px;
+        color: var(--muted);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 0.94rem;
+        font-style: italic;
+      }
+
+      .final-message {
+        margin: 24px 0 0;
+        color: var(--rose-dark);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(1.25rem, 3vw, 1.65rem);
+        font-weight: 700;
+      }
+
+      .fine-print {
+        max-width: 500px;
+        margin: 12px auto 0;
+        color: var(--muted);
+        font-size: 0.8rem;
+        line-height: 1.5;
+      }
+
+      .ghost-button {
+        margin-top: 24px;
+        padding: 10px 16px;
+        color: var(--rose-dark);
+        border-radius: 999px;
+        background: transparent;
+        font-size: 0.84rem;
+        font-weight: 800;
+      }
+
+      .ghost-button:hover {
+        background: var(--pink-soft);
+      }
+
+      .confetti {
+        position: fixed;
+        top: -20px;
+        z-index: 80;
+        width: 10px;
+        height: 18px;
+        border-radius: 3px;
+        pointer-events: none;
+        animation: confetti-fall var(--duration) linear var(--delay) forwards;
+      }
+
+      @keyframes enter {
+        from {
+          opacity: 0;
+          transform: translateY(12px) scale(0.985);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0) rotate(0deg);
+        }
+        50% {
+          transform: translateY(-14px) rotate(8deg);
+        }
+      }
+
+      @keyframes confetti-fall {
+        to {
+          transform: translate3d(var(--drift), 110vh, 0) rotate(800deg);
+          opacity: 0.15;
+        }
+      }
+
+      @media (max-width: 650px) {
+        .app {
+          padding: 16px 12px;
+        }
+
+        .card {
+          padding: 30px 18px;
+          border-radius: 25px;
+        }
+
+        .time-grid {
+          grid-template-columns: repeat(3, minmax(78px, 1fr));
+        }
+
+        .food-grid {
+          grid-template-columns: repeat(2, minmax(112px, 1fr));
+        }
+      }
+
+      @media (max-width: 410px) {
+        .calendar {
+          padding: 12px 8px;
+        }
+
+        .calendar-grid {
+          gap: 2px;
+        }
+
+        .day-button {
+          min-height: 38px;
+        }
+
+        .time-grid {
+          grid-template-columns: repeat(2, minmax(90px, 1fr));
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <main class="app">
+      <div class="blob blob-one" aria-hidden="true"></div>
+      <div class="blob blob-two" aria-hidden="true"></div>
+      <div class="sparkle sparkle-a" aria-hidden="true">✦</div>
+      <div class="sparkle sparkle-b" aria-hidden="true">♥</div>
+
+      <section id="card" class="card" aria-live="polite"></section>
+    </main>
+
+    <script>
+      "use strict";
+
+      // Edite este objeto para personalizar os textos, horários e comidas.
+      const CONFIG = {
+        locale: "pt-BR",
+        question: "🌿 Você aceita sair comigo? ✨",
+        questionSubtitle: "Pensei em algo especial. Agora só falta você dizer sim.",
+        scheduleTitle: "Quando você está livre? 🗓️",
+        foodTitle: "O que você gostaria de comer? 🍽️",
+        successTitle: "Oba, temos um encontro! 💜",
+        successMessage: "Mal posso esperar para ver esse sorriso de perto! ✨",
+        times: [
+          "12:00",
+          "13:00",
+          "14:00",
+          "15:00",
+          "16:00",
+          "17:00",
+          "18:00",
+          "18:30",
+          "19:00",
+          "19:30",
+          "20:00",
+          "20:30"
+        ],
+        foods: [
+          { emoji: "🍕", label: "Pizza" },
+          { emoji: "🍣", label: "Sushi" },
+          { emoji: "🍔", label: "Hambúrguer" },
+          { emoji: "🍝", label: "Massas" },
+          { emoji: "🌮", label: "Tacos" },
+          { emoji: "🍜", label: "Lámen" }
+        ]
+      };
+
+      const card = document.querySelector("#card");
+      const today = startOfDay(new Date());
+
+      const state = {
+        step: "ask",
+        month: new Date(today.getFullYear(), today.getMonth(), 1),
+        date: null,
+        time: null,
+        food: null
+      };
+
+      function startOfDay(date) {
+        return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      }
+
+      function sameDay(a, b) {
+        return Boolean(
+          a &&
+            b &&
+            a.getFullYear() === b.getFullYear() &&
+            a.getMonth() === b.getMonth() &&
+            a.getDate() === b.getDate()
+        );
+      }
+
+      function render() {
+        removeRunawayButton();
+
+        if (state.step === "ask") renderAsk();
+        if (state.step === "schedule") renderSchedule();
+        if (state.step === "food") renderFood();
+        if (state.step === "success") renderSuccess();
+      }
+
+      function renderAsk() {
+        card.innerHTML = `
+          <div class="screen">
+            <p class="eyebrow">Uma pergunta importante</p>
+            <h1>${CONFIG.question}</h1>
+            <p class="subtitle">${CONFIG.questionSubtitle}</p>
+            <div class="hero-actions">
+              <button class="primary-button" id="yes-button" type="button">SIM ♥</button>
+            </div>
+          </div>
+        `;
+
+        const yesButton = document.querySelector("#yes-button");
+        yesButton.addEventListener("click", () => {
+          state.step = "schedule";
+          render();
+        });
+
+        createRunawayButton(yesButton);
+      }
+
+      function createRunawayButton(yesButton) {
+        const noButton = document.createElement("button");
+        noButton.id = "no-button";
+        noButton.className = "runaway-button";
+        noButton.type = "button";
+        noButton.textContent = "NÃO 🥺";
+        noButton.setAttribute("aria-label", "Não");
+        document.body.appendChild(noButton);
+
+        requestAnimationFrame(() => positionNoButtonNearYes(noButton, yesButton));
+
+        const escape = (event) => {
+          event.preventDefault();
+          moveNoButton(noButton, yesButton);
+        };
+
+        noButton.addEventListener("pointerenter", escape);
+        noButton.addEventListener("pointerdown", escape);
+        noButton.addEventListener("focus", escape);
+
+        window.addEventListener(
+          "resize",
+          () => {
+            if (document.body.contains(noButton)) {
+              const rect = noButton.getBoundingClientRect();
+              if (rect.right > innerWidth || rect.bottom > innerHeight) {
+                positionNoButtonNearYes(noButton, yesButton);
+              }
+            }
+          },
+          { passive: true }
+        );
+      }
+
+      function positionNoButtonNearYes(noButton, yesButton) {
+        const yesRect = yesButton.getBoundingClientRect();
+        const noRect = noButton.getBoundingClientRect();
+        const x = Math.min(
+          innerWidth - noRect.width - 16,
+          Math.max(16, yesRect.left + yesRect.width / 2 + 50)
+        );
+        const y = Math.min(
+          innerHeight - noRect.height - 16,
+          Math.max(16, yesRect.bottom + 12)
+        );
+        placeNoButton(noButton, x, y);
+      }
+
+      function moveNoButton(noButton, yesButton) {
+        const margin = 18;
+        const noRect = noButton.getBoundingClientRect();
+        const yesRect = yesButton.getBoundingClientRect();
+        const maxX = Math.max(margin, innerWidth - noRect.width - margin);
+        const maxY = Math.max(margin, innerHeight - noRect.height - margin);
+
+        let x = margin;
+        let y = margin;
+
+        for (let attempt = 0; attempt < 12; attempt += 1) {
+          x = margin + Math.random() * (maxX - margin);
+          y = margin + Math.random() * (maxY - margin);
+
+          const centerX = x + noRect.width / 2;
+          const centerY = y + noRect.height / 2;
+          const yesCenterX = yesRect.left + yesRect.width / 2;
+          const yesCenterY = yesRect.top + yesRect.height / 2;
+          const distance = Math.hypot(centerX - yesCenterX, centerY - yesCenterY);
+
+          if (distance > 165) break;
+        }
+
+        placeNoButton(noButton, x, y);
+      }
+
+      function placeNoButton(button, x, y) {
+        button.style.left = `${Math.round(x)}px`;
+        button.style.top = `${Math.round(y)}px`;
+      }
+
+      function removeRunawayButton() {
+        document.querySelector("#no-button")?.remove();
+      }
+
+      function renderSchedule() {
+        card.innerHTML = `
+          <div class="screen">
+            <p class="eyebrow">Etapa 1 de 2</p>
+            <h1>${CONFIG.scheduleTitle}</h1>
+            <div class="calendar" aria-label="Choose a date">
+              <div class="calendar-header">
+                <button class="month-button" id="previous-month" type="button" aria-label="Mês anterior">‹</button>
+                <div class="month-label" id="month-label"></div>
+                <button class="month-button" id="next-month" type="button" aria-label="Próximo mês">›</button>
+              </div>
+              <div class="calendar-grid" id="calendar-grid"></div>
+            </div>
+            <p class="section-title">Qual horário?</p>
+            <div class="time-grid" id="time-grid"></div>
+            <button class="primary-button schedule-submit" id="schedule-submit" type="button">
+              Confirmar data ♥️
+            </button>
+          </div>
+        `;
+
+        renderCalendar();
+        renderTimes();
+        updateScheduleSubmit();
+
+        document.querySelector("#previous-month").addEventListener("click", () => {
+          state.month = new Date(state.month.getFullYear(), state.month.getMonth() - 1, 1);
+          renderCalendar();
+        });
+
+        document.querySelector("#next-month").addEventListener("click", () => {
+          state.month = new Date(state.month.getFullYear(), state.month.getMonth() + 1, 1);
+          renderCalendar();
+        });
+
+        document.querySelector("#schedule-submit").addEventListener("click", () => {
+          if (!state.date || !state.time) return;
+          state.step = "food";
+          render();
+        });
+      }
+
+      function renderCalendar() {
+        const grid = document.querySelector("#calendar-grid");
+        const monthLabel = document.querySelector("#month-label");
+        const previousButton = document.querySelector("#previous-month");
+
+        const year = state.month.getFullYear();
+        const month = state.month.getMonth();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const firstWeekday = new Date(year, month, 1).getDay();
+        const currentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+
+        monthLabel.textContent = state.month.toLocaleDateString(CONFIG.locale, {
+          month: "long",
+          year: "numeric"
+        });
+        previousButton.disabled = state.month <= currentMonth;
+
+        const weekdays = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+        grid.innerHTML = weekdays
+          .map((day) => `<div class="weekday" aria-hidden="true">${day}</div>`)
+          .join("");
+
+        for (let index = 0; index < firstWeekday; index += 1) {
+          grid.insertAdjacentHTML("beforeend", '<div class="calendar-spacer"></div>');
+        }
+
+        for (let day = 1; day <= daysInMonth; day += 1) {
+          const date = new Date(year, month, day);
+          const isPast = date < today;
+          const isSelected = sameDay(date, state.date);
+          const isToday = sameDay(date, today);
+          const button = document.createElement("button");
+
+          button.type = "button";
+          button.className = [
+            "day-button",
+            isSelected ? "is-selected" : "",
+            isToday ? "is-today" : ""
+          ]
+            .filter(Boolean)
+            .join(" ");
+          button.textContent = String(day);
+          button.disabled = isPast;
+          button.setAttribute(
+            "aria-label",
+            date.toLocaleDateString(CONFIG.locale, {
+              weekday: "long",
+              month: "long",
+              day: "numeric",
+              year: "numeric"
+            })
+          );
+          button.setAttribute("aria-pressed", String(isSelected));
+
+          button.addEventListener("click", () => {
+            state.date = date;
+            renderCalendar();
+            updateScheduleSubmit();
+          });
+
+          grid.appendChild(button);
+        }
+      }
+
+      function renderTimes() {
+        const timeGrid = document.querySelector("#time-grid");
+
+        CONFIG.times.forEach((time) => {
+          const button = document.createElement("button");
+          const isSelected = state.time === time;
+
+          button.type = "button";
+          button.className = `time-button${isSelected ? " is-selected" : ""}`;
+          button.textContent = time;
+          button.setAttribute("aria-pressed", String(isSelected));
+          button.addEventListener("click", () => {
+            state.time = time;
+            renderTimes();
+            updateScheduleSubmit();
+          });
+
+          timeGrid.appendChild(button);
+        });
+      }
+
+      function updateScheduleSubmit() {
+        const submit = document.querySelector("#schedule-submit");
+        if (submit) submit.disabled = !(state.date && state.time);
+      }
+
+      function renderFood() {
+        card.innerHTML = `
+          <div class="screen">
+            <p class="eyebrow">Etapa 2 de 2</p>
+            <h1>${CONFIG.foodTitle}</h1>
+            <p class="subtitle">Escolha o que parece mais gostoso.</p>
+            <div class="food-grid" id="food-grid"></div>
+            <button class="primary-button food-submit" id="food-submit" type="button">Continuar 💜</button>
+          </div>
+        `;
+
+        renderFoods();
+        updateFoodSubmit();
+
+        document.querySelector("#food-submit").addEventListener("click", () => {
+          if (!state.food) return;
+          state.step = "success";
+          render();
+          launchConfetti();
+        });
+      }
+
+      function renderFoods() {
+        const foodGrid = document.querySelector("#food-grid");
+        foodGrid.innerHTML = "";
+
+        CONFIG.foods.forEach((food) => {
+          const isSelected = state.food?.label === food.label;
+          const button = document.createElement("button");
+
+          button.type = "button";
+          button.className = `food-button${isSelected ? " is-selected" : ""}`;
+          button.setAttribute("aria-pressed", String(isSelected));
+          button.innerHTML = `
+            <span>
+              <span class="food-emoji" aria-hidden="true">${food.emoji}</span>
+              <span>${food.label}</span>
+            </span>
+          `;
+          button.addEventListener("click", () => {
+            state.food = food;
+            renderFoods();
+            updateFoodSubmit();
+          });
+
+          foodGrid.appendChild(button);
+        });
+      }
+
+      function updateFoodSubmit() {
+        const submit = document.querySelector("#food-submit");
+        if (submit) submit.disabled = !state.food;
+      }
+
+      function renderSuccess() {
+        const formattedDate = state.date.toLocaleDateString(CONFIG.locale, {
+          weekday: "long",
+          month: "long",
+          day: "numeric"
+        });
+
+        card.innerHTML = `
+          <div class="screen">
+            <p class="eyebrow">Encontro confirmado</p>
+            <h1>${CONFIG.successTitle}</h1>
+            <div class="summary">
+              ${summaryItem("📅", "Data", formattedDate)}
+              ${summaryItem("⏰", "Horário", state.time)}
+              ${summaryItem("🍽️", "Comida", `${state.food.emoji} ${state.food.label}`)}
+            </div>
+            <figure class="happiness-photo">
+              <img src="assets/felicidade.png" alt="Pessoa sorrindo ao ar livre" />
+              <figcaption>Esse sorriso já vale o encontro inteiro. ✨</figcaption>
+            </figure>
+            <p class="final-message">${CONFIG.successMessage}</p>
+            <p class="fine-print">
+              (eu poderia mandar apenas uma mensagem, mas achei que você merecia algo mais especial)
+            </p>
+            <button class="ghost-button" id="restart-button" type="button">Recomeçar</button>
+          </div>
+        `;
+
+        document.querySelector("#restart-button").addEventListener("click", resetExperience);
+      }
+
+      function summaryItem(icon, label, value) {
+        return `
+          <div class="summary-item">
+            <span class="summary-icon" aria-hidden="true">${icon}</span>
+            <span>
+              <span class="summary-label">${label}</span>
+              <span class="summary-value">${value}</span>
+            </span>
+          </div>
+        `;
+      }
+
+      function resetExperience() {
+        state.step = "ask";
+        state.month = new Date(today.getFullYear(), today.getMonth(), 1);
+        state.date = null;
+        state.time = null;
+        state.food = null;
+        render();
+      }
+
+      function launchConfetti() {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        const colors = ["#7050a0", "#a68bc6", "#d9ae87", "#e8d8b9", "#ffffff"];
+
+        for (let index = 0; index < 70; index += 1) {
+          const piece = document.createElement("span");
+          piece.className = "confetti";
+          piece.style.left = `${Math.random() * 100}vw`;
+          piece.style.background = colors[index % colors.length];
+          piece.style.setProperty("--drift", `${Math.random() * 220 - 110}px`);
+          piece.style.setProperty("--duration", `${2.4 + Math.random() * 2.2}s`);
+          piece.style.setProperty("--delay", `${Math.random() * 0.55}s`);
+          document.body.appendChild(piece);
+          piece.addEventListener("animationend", () => piece.remove(), { once: true });
+        }
+      }
+
+      render();
+    </script>
+  </body>
+</html>
